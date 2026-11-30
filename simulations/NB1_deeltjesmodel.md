@@ -1,10 +1,10 @@
-# NB 1: Deeltjesmodel
+# NB 1: Deeltjesmodel 
 
 
 Computer simulaties zijn een belangrijk onderdeel bij natuurkundig onderzoek: wat we niet in het lab kunnen doen, of waar we niet goed aan kunnen meten, kunnen we alsnog bestuderen dankzij simulaties. In deze module leggen we de basis voor natuurkundige computer simulaties en maken we de eerste stappen in ons deeltjes model.
 
 De basis van een goede computer simulatie ligt, net als bij het oplossen van een natuurkundig probleem in een gedegen systematische aanpak. Deze begint vaak met:
-1. Het maken van een tekening van de situatie
+1. Het maken van een tekeninzg van de situatie
 2. Het noteren van de werkformules
 3. Het aangeven van richtingen en noteren van variabelen. 
 
@@ -36,7 +36,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Beginwaarden
-dt = 0.25                  #s
+dt = 5                   #s
 t_e = 10                   #s
 N = int(t_e/dt)+1
 t = np.arange(0,t_e+dt,dt) #s
@@ -60,11 +60,13 @@ for i in range(0,N-1):
 # Plotten van de gegevens.    
 plt.figure()
 
+plt.grid()
+
 plt.xlabel('$t$(s)')
 plt.ylabel('$x$(m)')
 
-plt.plot(t,x_1,'r.', markersize=1, label='fietser 1')
-plt.plot(t,x_2,'b.', markersize=1, label='fietser 2')
+plt.plot(t,x_1,'r.', markersize=7, label='fietser 1')
+plt.plot(t,x_2,'b.', markersize=7, label='fietser 2')
 
 plt.show()
 
@@ -77,8 +79,15 @@ Wat op zou kunnen vallen is dat de snelheid in een cel constant gehouden wordt (
 Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seconde. Wat gebeurt er met de afgelegde weg als we $dt$ groter maken? Is dat logisch vanuit gezien de natuurkunde? En gezien de methode van discretisatie? Leg uit.
 ```
 
+```python
+#Print de afgelopen weg
+afst_1 = np.sum(x_1)
+print(f"Total distance for the first biker: {afst_1:.2f}m")
+afst_2 = np.sum(x_2)
+print(f"Total distance for the second biker: {afst_2:.2f}m")
+```
 
-<!-- Jouw antwoord hier  -->
+If dt is made greater then the total distance is lessend, this makes sense since we are effectively integrating to get our distance from the veolicty, if we increase dt we are actually undershooting our integral since both of our functions have a small domain and begin at 0, meaning that if we were to take a large dt a large part of the distance will be reported as 0.
 
 ```python
 %reset -f  #clears memory as we don't need it further down 
@@ -109,7 +118,6 @@ class ParticleClass:
         """Werk de positie van het deeltje bij op basis van zijn snelheid en tijdstap dt."""
         self.r += self.v * dt
 
-print(ParticleClass)
 ```
 
 We hebben alleen de class aangemaakt, maar nog niet een object zelf. Dat moeten we dus nog doen. 
@@ -191,6 +199,10 @@ plt.show()
 
 ```
 
+```python
+
+```
+
 Wat eerder op moet zijn gevallen, en wat hierboven ook weer duidelijk wordt is dat de positie een 2D vector is.
 We kunnen dus onafhankelijk in de $x$ en $y$ richting bewegen!
 
@@ -230,6 +242,35 @@ En als je wilt gaan voor een uitdaging:
 
 ```python
 ### YOUR CODE HERE ###
+#This is obviously based on the code already in the notebook, no idea how to create an n number of objects without a for loop without just rewriting it as a while loop, which at that point i would be trying to decieve you into thinking i didnt use modified code from the notebook, (especially since the class is already pre-defined) which would be plagarism.
+particles=[]
+for x in range(11):
+    particles.append(ParticleClass(m=1.0, v=[np.random.randint(-5,6), 0], r=[x, 0.0],R=1.0))
+
+#Similar issue here, other than printing the n't velocity for n particle how else am i supposed to do it?
+#for particle, particle_object in enumerate(particles):
+ #   print("Particle " +str(particle) +" 's velocity: "+ str(particle_object.v))
+
+#As you might notice tis code is based on that relating to exersice 2, as a result i must declare that Freek Pols has been a contributor to these exersices since my work is in part, atleast initially, based on his code.
+dt = 0.9                   #s
+t_e = 10                   #s
+N = int(t_e/dt)+1
+t = np.arange(0,t_e+dt,dt) #s
+
+x = np.zeros(N)          #m     
+vel = np.array([])
+
+for particle in particles:
+    vel = np.append(vel, particle.v[0])
+
+#for i in range(0,N-1):   
+for particle in particles:
+    particle.r = particle.update_position(1.0)
+    print(particle.r)
+
+for particle_object in enumerate(particles):
+    plt.plot(particle.r[0],particle.r[1])
+plt.show()
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
