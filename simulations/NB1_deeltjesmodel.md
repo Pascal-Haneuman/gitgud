@@ -3,7 +3,7 @@
 
 Computer simulaties zijn een belangrijk onderdeel bij natuurkundig onderzoek: wat we niet in het lab kunnen doen, of waar we niet goed aan kunnen meten, kunnen we alsnog bestuderen dankzij simulaties. In deze module leggen we de basis voor natuurkundige computer simulaties en maken we de eerste stappen in ons deeltjes model.
 
-De basis van een goede computer simulatie ligt, net als bij het oplossen van een natuurkundig probleem in een gedegen systematische aanpak. Deze begint vaak met:
+De basis van een goede computer simulatie ligt, net als bij het oplossen van een natuurkundig probleem in een gedegen systematische aanpak. Deze begint vaak me.t:
 1. Het maken van een tekening van de situatie
 2. Het noteren van de werkformules
 3. Het aangeven van richtingen en noteren van variabelen. 
@@ -14,6 +14,93 @@ Als startopdracht modelleren we twee fietsers. Doorloop de bovenstaande drie sta
 
 
 
+
+# Sketch
+```{figure} ../figures/Notebook-1-cyclists.png
+:width: 50%
+
+Sketch of two cyclists, pictured is at time 0 whereby cyclist 0 and 1 have their own initial position, velocity and acceleration in the positive x direction, not to scale. 
+```
+
+```python
+%matplotlib ipympl
+#Modules
+import numpy as np
+import matplotlib.pyplot as plt
+#Spawn the graphs as windows (qt is thus a dependency)
+
+
+#2.Formulas
+#Considering a model where the acceleration is constant we get a = d2x/dt2 => v = dx/dt + d2x/dt2*t => x = dx/dt*t + 1/2*(d2x/dt^2)*t^2 + x_initial
+#Since this is the first exercise i will keep it simple and negate any resistance to the cyclists and that the vertical displacement is nul.
+
+#3.Variable names
+#This step will occour naturally as i model the cyclists, my variables will be in a clear block above the simulation.
+
+#Simulation
+#Initial acceleration and velocity of cyclist 0 and 1 is at time = 0
+
+#Time
+t = 0 # s
+#This second array for time is necesarry for plotting
+t_array = np.array([]) #s
+
+#Acceleration
+a_0 = 3 #m/s^2
+a_1 = 2 #m/s^2
+
+#Velocity
+#Initial velocities
+v_0 = 5 #m/s
+v_1 = 3 #m/s
+#Arrays to catch the velocities at each time intervals including the initial velocity
+v_array0 = np.array([]) #m/s
+v_array1 = np.array([]) #m/s
+
+#The initial positions are given at random, with xi_0 < xi_1
+x_0 = 6 #m
+x_1 = 100 #m
+#The positions per time interval
+x_array0 = np.array([]) #m
+x_array1 = np.array([]) #m
+
+#For how long the simulation goes for
+N = 25
+i = 0
+#The simulation itself
+while i < N:
+    v_array0 = np.append(v_array0, v_0 + a_0*t) #m/s
+    v_array1 = np.append(v_array1, v_1 + a_1*t) #m/s
+    x_array0 = np.append(x_array0, x_0 + v_array0[i]*t) #m
+    x_array1 = np.append(x_array1, x_1 + v_array1[i]*t) #m
+    t_array = np.append(t_array,t) #s
+    #Notice how time increases with 1 second, this cannot be easily changed, given the restrictions of the exercise this works. 
+    t = t + 1 #s
+    i = i + 1
+
+
+#plotting
+#Position
+plt.figure()
+plt.grid()
+plt.scatter(t_array,x_array0,label = "cyclist 0", marker = "p", color = "b")
+plt.scatter(t_array,x_array1,label = "cyclist 1", marker = "p", color = "r")
+plt.xlabel("Time $(s)$")
+plt.ylabel("x-displacement $(m)$")
+plt.title("The displacement of two cyclest at constant acceleration through time")
+plt.legend()
+plt.show()
+#Velocity
+plt.figure()
+plt.grid()
+plt.scatter(t_array,v_array0,label = "cyclist 0", marker = "p", color = "b")
+plt.scatter(t_array,v_array1,label = "cyclist 1", marker = "p", color = "r")
+plt.xlabel("Time $(s)$")
+plt.ylabel("x-velocity $(m*s^{-1})$")
+plt.title("The velocity of two cyclest at constant acceleration through time")
+plt.legend()
+plt.show()
+```
 
 ## Numerieke modellen
 Om een simulatie te maken, splitsen we het volledige proces op in kleine stappen met een vaste (tijd)interval, zoals in onderstaande figuur. Elk stapje krijgt een nummer, van $0$ tot $N$. We gebruiken de letter $i$ om naar een specifieke stap te verwijzen.
@@ -59,16 +146,14 @@ for i in range(0,N-1):
 
 # Plotten van de gegevens.    
 plt.figure()
-
+plt.grid()
 plt.xlabel('$t$(s)')
 plt.ylabel('$x$(m)')
 
-plt.plot(t,x_1,'r.', markersize=1, label='fietser 1')
-plt.plot(t,x_2,'b.', markersize=1, label='fietser 2')
+plt.plot(t,x_1,'r.', markersize=5, label='fietser 1')
+plt.plot(t,x_2,'b.', markersize=5, label='fietser 2')
 
 plt.show()
-
-
 ```
 
 Wat op zou kunnen vallen is dat de snelheid in een cel constant gehouden wordt ($x_i = v_i\cdot\Delta t$), terwijl de snelheid tijdens het tijdsinterval $\Delta t$ toeneemt. De oplossing is dus een benadering van de exacte oplossing, maar door deze methode (Euler explicit forward), moeten we wel voorzichtig zijn met de grootte van het tijdsinterval.
